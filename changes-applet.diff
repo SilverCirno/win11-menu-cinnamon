@@ -1,0 +1,565 @@
+--- applet.js.orig	2026-11-30 18:49:57.405760903 +0800
++++ applet.js	2026-11-30 20:22:53.898082814 +0800
+@@ -39,6 +39,61 @@
+ const REMEMBER_RECENT_KEY = "remember-recent-files";
+ 
+ 
++// Pinyin initials for the 3755 common (GB2312 level-1) hanzi, used to group
++// Chinese application names under A-Z instead of dumping them all into '#'.
++const PINYIN_LETTERS = {
++    A: "俺傲凹哀哎唉啊埃奥安岸懊按挨敖昂暗案氨澳熬爱癌皑盎矮碍翱肮胺艾蔼袄阿隘鞍",
++    B: "不丙伯伴佰便保倍傍八兵冰别剥办勃包北半卑博卜卞变叭吧哺坝埠堡壁备奔宝宾崩巴币布帛帮并庇弊彪彬彼必怖悲惫憋扁扒扮扳把报抱拌拔拜拨捌捕搏搬摆摈播敝斌斑暴本杯板柄柏标梆棒榜步比毕毖毙波泵渤滨濒炳焙爆爸版狈玻班瓣甭疤病痹瘪白百碑碧磅秉稗笆笔笨箔簿绊绑绷编罢耙背胞脖膀膊膘臂般舶芭苞苯菠蓖蔽薄蚌补表被褒谤豹贝败贬跋蹦辈辨辩辫边迸逼遍避邦部鄙钡钵铂镑闭陛雹霸靶鞭颁饱饼驳鲍鳖鼻",
++    C: "丑丛串乘产仇从仓传伺侈侧促倡偿储催充册冲凑出创初刺匆厂厕厨参叉吃吵吹呈唇唱喘嘲囱场垂城处存宠察寸尘尝尺层岔崇崔川巢差常幢床弛彩彻忱惨惩惭愁慈成戳才扯承抄抽拆持挫捶掣措掺插揣搀搐搓搽摧撑撤撮操擦敞斥昌春晨曹曾朝材村查柴椎椽椿楚槽橙橱次此残池沉沧测淬淳滁潮澄澈灿炊炒炽猖猜瓷畅畜畴疮疵痴瘁睬瞅矗础碴磁磋秤称程稠穿窗窜策筹篡簇粗粹糙纯绰绸缠翅翠耻聪肠脆臣臭舱船苍茨茬茶草菜葱蔡藏虫蚕蝉蠢衬裁触词诚诧谗豺财赐赤趁超踌踩蹭蹿躇车辞辰迟逞郴酬醇醋采钞铲锄错锤闯阐陈除雌雏颤餐馋驰骋齿",
++    D: "丁东丢丹代佃但低侗倒傣兑党兜典冬冻凋凳刀刁到剁动单叠叮叼吊吨呆哆囤地垛垫堆堕堤堵墩多大夺奠妒嫡定对导岛帝带底店度弟弹当待得德怠恫悼惦惮惰懂戴打抖抵担挡捣掂掇掉掸搭敌敦斗断旦朵杜栋档歹殆段殿毒氮洞涤淀淡渡滇滴灯点爹犊狄独电甸痘瘩登的盗盯盾督睹瞪短碉碘碟祷稻端笛第等答缎缔翟耽肚胆舵荡董蒂蛋蝶袋订诞读调谍豆贷赌跌跺蹈蹬蹲躲达迪迭递逗逮遁道邓郸都钉钓钝锭锻镀队陡雕靛顶顿颠鼎",
++    E: "二俄儿厄娥尔峨恩恶扼洱而耳蛾讹贰遏鄂额饵饿鹅",
++    F: "丰乏付份仿伏伐佛俘俯傅冯凡凤分副匪反发吠否吩咐啡坊坟复夫奉奋妇妨孵富封峰帆幅府废弗忿愤房扶抚拂放敷斧方服枫樊氛氟汾沸法泛浮涪烦烽焚父犯珐甫番疯矾福符筏粉粪繁纷纺缚缝罚翻肤肥肪肺腐腑腹芬芳范菲藩蜂袱覆讣讽访诽负贩费赋赴辅辐返逢酚釜钒锋阀阜防附非风飞饭",
++    G: "个乖估供傀光公共关冈冠刚刮刽剐割功勾古各告咕咯哥嘎噶固国圭垢埂够姑孤官宫寡岗工巩干广庚弓归怪恭惯感戈拐拱挂搁搞改攻故敢更杆杠构果柑柜根格桂梗棍棺概歌汞沟沽港溉滚灌狗瑰瓜甘疙癸皋盖硅秆稿竿箍管篙糕纲给缸罐羔羹耕耿肛肝股胳膏苟菇葛蛊裹褂观规诡该谷贡购贯贵赣赶跟跪躬轨辊辜过逛郭钙钢钩铬锅镐闺阁隔雇革顾馆骨高鬼鸽鼓龚龟",
++    H: "乎互亥亨伙会何侯候凰函划化卉华厚号合后含吼呵呼和哄哈哗哼唤唬喉喊喝嘿嚎回坏壕壶夯好婚孩宏宦害寒幌幻弘弧很徊徽忽怀恍恒恢恨悍悔患惑惠惶慌慧憨憾或户护挥捍换撼旱昏晃晦杭核桓槐横欢毁毫氦汇汉汗沪河洪活浑浩海涣涵涸淮混湖滑火灰烘烩焊焕煌狐狠猴猾环瑚画痕痪皇盒磺祸禾秽簧糊红绘缓罕翰耗胡航花荒荤荷获菏葫虎虹蛔蛤蝗蝴衡褐讳话诲谎豁豢豪貉货贺贿赫轰辉还邯郝酣阂霍韩骇骸魂鸿鹤黄黑",
++    J: "举久九井交京仅今介件价伎佳侥俊俭俱倔借倦假健僵兢具兼冀军决净减几击剂剑剧剪剿加劫劲匠即卷厩及句叫吉君咀咎嘉嚼圾均坚基境夹奖奸妓姐姜姬娇娟嫁嫉季家寂寄将尖就尽局居届峻巨己巾建径忌急悸惊惧戒截技抉拒拘拣挤捐捡据捷掘接揪揭搅撅攫救教敬斤既旧晋景晶机杰极架枷柬桔桨检棘椒歼江汲沮洁津浆浇济浚浸涧渐溅激灸炬炯烬焦煎爵狙狡玖甲界畸疆疚疥疽疾痉皆监眷睛睫矩矫硷碱礁祭禁积秸稼稽究窖窘竞竟竣竭笺筋简箕箭籍粳精紧纠级纪经结绝绞绢继绩缄缉缴聚肌肩胶脊脚臼舅舰艰节芥茄茎茧荆荐荚菊菌蒋蓟蕉藉街襟见觉角解警计讥记讲诀诫谨贱贾距践踞轿较辑近进迹郊郡酒酱酵金鉴钧钾铰锦键锯镜间阶际降集靖静靳鞠韭颈颊饥饯饺驹驾骄骏鲸鸡鹃",
++    K: "亏亢侩克况凯刊刻勘匡卡口可吭咖咳哭啃喀困坎坑块坤坷垦垮堪壳夸奎孔客宽寇岿库康廓开快恐恳愧慨慷扛扣扩抗抠括拷挎捆控揩旷昆枯柯框棵楷槛款渴溃炕烤狂盔看眶矿砍磕科空窟窥筐筷糠考肯胯苛苦葵裤课跨酷阔靠颗馈魁",
++    L: "两临丽乐乱了亮仑令伦伶佬例侣俐俩傈僚儡六兰冷凉凌凛列刘利力劣励劳勒卢卤卵历厉厘另吏吕吝咙哩啦喇垃垄垒姥娄婪孪寥屡履岭峦帘庐廉廊廖录律怜恋懒戮抡拉拎拢拦挛捞掠掳揽搂撂撩擂敛料旅晾朗李来林柳栏栗梁梨棱楞楼榔榴氯沥沦泪洛流浪涝涟淋溜滤滥滦漏漓潞潦澜灵炉炼烂烈烙燎牢犁狸狼猎率玲琅理琉琳璃留略疗痢瘤砾硫碌磊磷礼禄离窿立笼箩篓篮篱类粒粮粱累纶练络绿缆缕罗羚老聊聋联肋脸腊良芦荔莉莱莲菱萝落蓝蕾虏虑蜡螺裂裸览论谅谰赁赂赖路轮辆辣辽连逻邻郎酪里量铃铝链锣镣镭镰阑陆陇陋陵隆隶零雷霖露颅领馏驴骆骡鲁鲤鳞鹿麓黎龄龙",
++    M: "么买亩们免冒冕勉募卖卯名吗命嘛埋墓墨妈妙妹姆娩媒媚孟密寐寞帽幂幕庙弥忙悯慕慢抹抿拇描摩摸摹敏明昧暮曼木末枚某梅梦棉模檬母每毛民氓没沫泌渺满漠漫灭煤牟牡牧猛猫玛玫皿盟目盲眉眠眯睦瞄瞒矛码磨秒秘穆米糜绵缅美脉膜芒苗茂茅茫莫莽萌蒙蔑蔓藐蘑蚂蛮蜜螟觅谋谜谩谬貌贸迈迷酶醚铆铭锚锰镁门闷闽陌霉靡面馒马骂魔鸣麦麻默",
++    N: "乃你倪内农凝努匿南呐呢哪啮囊奈女奴奶妮娘娜嫩孽宁尼尿年弄念怒恼您懦扭拈拟拧拿挠挪捏捻撵暖柠氖泞泥浓涅淖溺牛狞男疟碾糯纳纽耐聂能脑脓腻蔫虐诺辗逆那酿钠钮镊镍闹难霓馁鸟",
++    O: "偶呕哦欧殴沤藕鸥",
++    P: "乒乓仆佩偏僻凭判刨剖劈匹叛呸咆品啤啪喷圃坡坪坯埔培婆屁屏帕平庞彭徘怕扑批抛抨披拍拼捧排撇攀旁普曝朋朴棚毗沛泊泡泼派浦湃漂潘澎瀑炮烹爬片牌琵琶瓢瓶畔疲痞皮盆盘盼瞥砒砰破硼碰磐票篇篷粕耪聘胖胚脯脾膨苹莆菩萍葡蒲蓬袍裴譬评谱贫赔趴跑辟迫配铺陪霹颇频飘骗魄鹏",
++    Q: "七且丘乔乞乾亲仟企侨侵俏倾全其凄切券前劝勤区千却卿去取启呛器囚圈堑墙奇契妻娶寝屈岂峭崎嵌巧庆弃强怯恰悄情戚扦抢拳掐撬擎擒敲旗晴曲期权枪柒栖桥棋榷橇欠欺歉歧气氢氰求汽沁沏泅泉泣洽浅清渠漆潜炔牵犬球琴琼畦痊瘸瞧砌确祁祈禽秋秦穷窃窍签缺羌群翘脐腔芹蔷蛆裙讫请谦谴起趋趣躯轻迁迄遣邱酋醛钎钦钱钳铅锹雀青鞘顷颧驱骑鹊黔齐龋",
++    R: "乳人仁仍任儒入冉冗刃嚷壤壬如妊孺容弱忍惹戎扔扰揉攘日染柔汝润溶热然熔燃瑞瓤纫绒绕肉若茸茹荣蓉蕊融蠕褥认让软辱锐闰阮韧饶",
++    S: "三上世丝丧书事什仕伞伤伸似使侍俗傻僧僳兽删刷刹剩势勺匙十升厦叁双叔受史司吮呻哨唆售商啥善嗓嗜嗣嗽嘶噬四圣塑塞墅墒士声失奢始娠婶嫂孙孰守宋实审室宿寺寿射少尚尸屎属山岁巳市帅师庶式怂思恃恕慎慑戍所扇手扫抒拭拴拾捎损授搔搜摄摔撒撕擅擞收散数斯施时是晌晒暑曙朔术杀杉束松枢柿树栓桑梢梭梳森死殊氏水汕沈沙洒涉涩淑深渗湿溯漱烁烧煞煽熟爽牲狮珊琐瑟甚生甥甩申疏瘦盛省睡瞬矢石砂砷硕碎示社神祟私稍税穗竖笋筛算粟素索纱绅绍绥绳缩缮署耍耸肃肆肾胜腮膳舌舍舒舜艘色芍苏苫莎萨蒜蓑蔬薯虱虽蚀蛇蜀衫衰裳视誓讼设识诉试诗说诵谁赊赎赏赛赡赦身输述送适逝速遂邵酥酸释锁闪陕隋随隧霜韶顺颂食饰饲首驶骚髓鳃黍鼠",
++    T: "亭他体倘停偷兔凸剃剔厅台叹同吐吞听唐唾啼嚏团图土坍坛坦堂塌塔塘填天太头套她妥它屉屠屯帖庭廷彤徒态恬惕托投抬拓拖挑挞挺捅掏探推提搪摊替条桃桐桶梯棠椭檀毯汀汤汰泰涂涕涛淌淘添湍滔滩潭炭烃烫特獭甜田疼痛痰瘫眺瞳碳秃突童筒糖统绦胎脱腆腾腿膛臀舔艇苔萄藤蜕袒褪誊讨谈谭贪贴趟跳踏踢蹄蹋躺迢退逃透途通酞酮铁铜锑陀陶颓题驮驼鸵",
++    W: "万丸为乌五亡伍伟伪位侮务勿午卧卫危吴吻吾呜味哇唯喂嗡围坞外妄委威娃婉完宛尉尾屋巍巫弯往微忘悟惋惟慰戊我挖挝挽捂握文斡无旺晚晤望未枉桅梧武歪毋污汪沃洼涡温渭湾潍烷物王玩瓦瓮畏瘟皖碗稳窝紊纬纹维网翁胃腕舞芜苇萎蔚蚊蛙蜗袜诬误谓豌违钨问闻雾韦顽魏",
++    X: "下习乡些享仙休侠信修像兄先兴写凶刑削勋匈匣协卸厢县叙吁向吓吸咸响哮啸喜喧嗅嘘嘻嚣型墟夏夕姓婿媳嫌孝学宣宪宵寻小屑峡巡巷希席幸序弦形徐循心忻性恤息悉悬惜想惺懈戌戏挟掀携效斜新旋旬旭昔星显晓晰暇朽杏析校械楔橡檄欣歇殉汐汛汹泄泻洗消涎淆湘溪烯熄熊熏熙牺犀狭猩献玄现癣相眩瞎矽硒硝祥秀稀穴笑箱系絮纤线细绚绣绪续羞羡翔肖胁胸腥腺膝舷芯萧蓄薛薪虚虾蝎蟹血衅行衔袖袭襄西训讯许询详谐谢象贤轩辖辛迅选逊邢邪酗醒铣销锈锌锡锨镶闲限险陷隙雄雪需霄霞靴鞋项须馅香驯鲜",
++    Y: "一与业严丫义乙也予于云亚亦亿以仪仰伊优佑余佣佯依俞倚允元养冤冶勇匀医印压厌原又友右叶吟呀员咏咬咽哑哟唁喻噎因园圆垣域堰壹夜央夷奄妖姚姨姻娱婴孕宇宜宴寅寓尤尧尹屹屿岩岳峪崖已幼幽应庸延异引彝彦影役御忆忧怨恿悠悦愈愉意愚愿扬抑押拥掖掩揖援摇易映晕曰曳月有杨样椅椰榆樱欲殃殷毅氧永沂油沿泳洋浴涌涯液淤淫淹渊渔渝游源溢演漾炎烟焉焰燕爷牙犹狱猿玉瑶用由疑疡疫痈痒盂盈益盐眼矣研砚硬禹秧移窑粤约绎缘缨羊羽翌翼耀耘耶肄育胰腋腰臃臆舀舆艳艺芋芽苑英茵荧荫药莹萤营蕴虞蚁蚜蛹蜒蝇衍衙衣袁裔裕要言誉议讶译诣语诱谊谚谣豫赢越跃踊轧辕迂迎运远逸逾遇遗遥邀邑邮郁郧酉酝釉野钥铀铱银阅阉阎阳阴院陨隅隐雁雅雍雨音韵页预颐颖颜饮驭验鱼鸦鸭鸯鸳鹰",
++    Z: "丈专中主之乍争仔仗仲众住佐作侄侦债值做兆兹再准凿则制助匝卒卓占只召吱周咋咒咨咱哉哲啄喳嘱嘴噪在址坐坠增壮奏妆姿子字孜宅宗宙宰寨尊展峙崭州左帐帚帜帧庄座张彰征志忠怎怔总憎战扎执找抓折拄拙招择拯拽指挚挣振捉掌掷揍摘撞撰攒支政整斋斟斩族旨早昨昭昼智暂最札朱杂杖枕枝枣柞柱栅栈株栽桌桩棕植榨樟止正殖毡汁治沼沾注泽洲浊浙涨淄渍渣湛滋滓滞漳澡灶灼灾炙炸烛照煮燥爪状狰猪珍珠琢甄疹症痔瘴皂皱盅盏直真眨着睁瞩瞻知砖砧砸祖祝种租秩稚窄窒站章竹筑篆籽粘粥糟紫纂纵纸组织终综绽缀罩罪置者职肇肘肢肿胀脂脏自至致臻舟芝茁著葬蒸蔗藻蘸蚤蛀蛛蛰蜘衷装詹证诅诈诊诌诛诸谆贞责账质贮贼赃资赘赚赞赠走赵足趾踪躁转轴载辙这追逐造遭遮遵邹郑酌醉重针钟钻铡铸锗锥镇长闸阵阻障震驻骤鬃",
++};
++
++const PINYIN_INITIALS = (() => {
++    const map = Object.create(null);
++    for (const letter of Object.keys(PINYIN_LETTERS)) {
++        for (const ch of PINYIN_LETTERS[letter]) {
++            if (map[ch] === undefined)
++                map[ch] = letter;
++        }
++    }
++    return map;
++})();
++
++function groupLetterForName(name) {
++    if (!name)
++        return "#";
++    const trimmed = name.trim();
++    if (!trimmed)
++        return "#";
++    const first = trimmed[0];
++    if (PINYIN_INITIALS[first])
++        return PINYIN_INITIALS[first];
++    const folded = first.normalize('NFKD').replace(/\p{Grapheme_Extend}/gu, "").toUpperCase();
++    return /^[A-Z]$/.test(folded) ? folded : "#";
++}
++
++// Left pane share of the menu content width (right pane takes the rest).
++const LEFT_PANE_RATIO = 0.3816;
++
+ const PINNED_COLS = 8;
+ const PINNED_CELL_W = 76;
+ const PINNED_CELL_H = 82;
+@@ -493,6 +548,8 @@
+         this.actor.set_style(`padding: ${Math.round(5 * padScale)}px ${Math.round(3 * padScale)}px ${Math.round(3 * padScale)}px; spacing: ${Math.round(4 * padScale)}px;`);
+         this.actor.set_position(this.currentX, this.currentY);
+ 
++        // Centred inside the cell, like the Windows 11 reference: the icon and the
++        // name below it share the same centre.
+         this.iconContainer = new St.Bin({
+             x_align: St.Align.MIDDLE,
+             y_align: St.Align.MIDDLE,
+@@ -865,6 +922,38 @@
+         super(launcher, orientation);
+     }
+ 
++    /* Cinnamon's stock open() starts the fade and then emits 'open-state-changed',
++     * where the applet builds its content; that work blocks the first frames and the
++     * animation stutters. Here the content is built first (super.open(false)) and the
++     * transition runs afterwards, driven entirely by Clutter's frame clock. */
++    open(animate) {
++        const doAnimate = animate && !this.isOpen && Main.wm.desktop_effects_menus;
++        const actor = this.actor;
++        const offset = 12 * (global.ui_scale || 1);
++        if (doAnimate) {
++            // Hide it before it is shown, so no frame ever appears at full opacity.
++            actor.opacity = 0;
++            actor.translation_y = this.sideFlipped ? offset : -offset;
++        }
++        super.open(false);
++        if (!doAnimate) {
++            actor.opacity = 255;
++            actor.translation_y = 0;
++            return;
++        }
++        this.animating = true;
++        actor.ease({
++            opacity: 255,
++            translation_y: 0,
++            duration: 200,
++            mode: Clutter.AnimationMode.EASE_OUT_CUBIC,
++            onComplete: () => {
++                this.animating = false;
++                actor.translation_y = 0;
++            }
++        });
++    }
++
+     _onOpenStateChanged(menu, open, sourceActor) {
+         if (sourceActor && sourceActor.actor) {
+             sourceActor.actor.change_style_pseudo_class("checked", false);
+@@ -2231,6 +2320,46 @@
+         };
+     }
+ 
++    _getAllAppsPaneMetrics() {
++        // In the two-pane layout the All apps list lives in the narrow left pane, so
++        // grid/category views must fit that pane instead of the pinned grid's width.
++        const base = this._getPinnedMetrics();
++        if (!this._leftPaneWidth)
++            return base;
++        const uiScale = global.ui_scale || 1;
++        const pad = this._panePadStage || Math.round(52 * uiScale);
++        const innerW = Math.max(1, this._leftPaneWidth - pad);
++        const cols = Math.max(2, Math.min(9, Math.floor(innerW / base.cellW)));
++        const cellW = Math.max(1, Math.floor(innerW / cols));
++        if (cols === base.cols && cellW === base.cellW)
++            return base;
++        return Object.assign({}, base, { cols, cellW });
++    }
++
++    _applyTwoPaneMetrics(contentWidth, geometry, padStage) {
++        if (!this.startPaneRow || !this.rightPaneScrollView || !this._layoutMetrics)
++            return;
++        const uiScale = geometry.uiScale || 1;
++        const gap = Math.round(14 * uiScale);
++        // Pane split: left = all applications, right = pinned + recent. Both panes are
++        // sized as a share of the menu width so dragging the corner resizes them evenly.
++        const leftW = Math.max(160, Math.round(contentWidth * LEFT_PANE_RATIO));
++        const rightW = Math.max(160, contentWidth - leftW - gap);
++        this._leftPaneWidth = leftW;
++        this._panePadStage = padStage || 0;
++        if (this.leftPaneBox)
++            this.leftPaneBox.set_width(leftW);
++        this.rightPaneScrollView.set_width(rightW);
++
++        const base = this._layoutMetrics.pinned;
++        const pad = Math.max(0, padStage || Math.round(52 * uiScale));
++        const innerW = Math.max(1, rightW - pad);
++        const cols = Math.max(3, Math.min(9, Math.round(innerW / base.cellW)));
++        const cellW = Math.max(1, Math.floor(innerW / cols));
++        if (cols !== base.cols || cellW !== base.cellW)
++            this._layoutMetrics.pinned = Object.assign({}, base, { cols, cellW });
++    }
++
+     _getFolderMetrics() {
+         return this._layoutMetrics ? this._layoutMetrics.folder : {
+             cols: FOLDER_COLS, cellW: FOLDER_CELL_W, cellH: FOLDER_CELL_H,
+@@ -2453,6 +2582,9 @@
+             if (sec && sec.set_style)
+                 sec.set_style(sectionStyle);
+         }
++        // Right pane width and pinned columns depend on the real section padding, so this
++        // runs after the padding above: grid width then matches the Recent grid exactly.
++        this._applyTwoPaneMetrics(contentWidth, geometry, Math.round((padLeft + padRight) * geometry.uiScale));
+         if (this.resizeHandle) {
+             this.resizeHandle.visible = (this.menuSize === "custom");
+         }
+@@ -2857,6 +2989,47 @@
+         this.startScrollContent.set_style('padding-left: 0; padding-right: 0;');
+         this.startScrollView.add_actor(this.startScrollContent);
+ 
++        // --- Right pane (Pinned + Recent) ---
++        this.rightPaneScrollView = new St.ScrollView({
++            style_class: 'vfade win11-main-scrollview win11-right-pane',
++            y_expand: true,
++            x_expand: false
++        });
++        this.rightPaneScrollView.set_policy(St.PolicyType.NEVER, St.PolicyType.AUTOMATIC);
++        this.rightPaneScrollView.set_clip_to_allocation(true);
++        try {
++            let rscroll = this.rightPaneScrollView.get_vscroll_bar();
++            rscroll.get_adjustment().connect('notify::value', () => {
++                if (this.rightPaneScrollView && this.rightPaneScrollView.queue_redraw)
++                    this.rightPaneScrollView.queue_redraw();
++            });
++            rscroll.connect('scroll-start', () => { this.menu.passEvents = true; });
++            rscroll.connect('scroll-stop', () => { this.menu.passEvents = false; });
++        } catch (e) {}
++
++        this.rightPaneContent = new St.BoxLayout({
++            vertical: true,
++            style_class: 'win11-start-scroll-content win11-right-pane-content',
++            x_expand: true
++        });
++        this.rightPaneContent.set_style('padding-left: 0; padding-right: 0;');
++        this.rightPaneScrollView.add_actor(this.rightPaneContent);
++
++        // Left pane: fixed header (All + view switcher) above a scrolling app list.
++        this.leftPaneBox = new St.BoxLayout({
++            vertical: true,
++            style_class: 'win11-left-pane',
++            x_expand: true,
++            y_expand: true
++        });
++        this.leftPaneHeaderBox = new St.BoxLayout({
++            vertical: false,
++            style_class: 'win11-left-pane-header',
++            x_expand: true
++        });
++        this.leftPaneBox.add_actor(this.leftPaneHeaderBox);
++        this.leftPaneBox.add(this.startScrollView, { expand: true, x_fill: true, y_fill: true });
++
+         // --- Section 1: Pinned (Fixado) ---
+         this.pinnedSectionBox = new St.BoxLayout({
+             vertical: true,
+@@ -2908,7 +3081,7 @@
+ 
+         this.pinnedGridWrapper = new St.Bin({
+             style_class: 'win11-pinned-grid-wrapper',
+-            x_align: St.Align.MIDDLE,
++            x_align: St.Align.START,
+             x_expand: true
+         });
+ 
+@@ -2927,7 +3100,7 @@
+ 
+         this.pinnedSectionBox.add_actor(this.pinnedHeaderBox);
+         this.pinnedSectionBox.add_actor(this.pinnedGridWrapper);
+-        this.startScrollContent.add_actor(this.pinnedSectionBox);
++        this.rightPaneContent.add_actor(this.pinnedSectionBox);
+ 
+         // --- Section 2: Recent (Recente) ---
+         this.recentSectionBox = new St.BoxLayout({
+@@ -2983,7 +3156,7 @@
+ 
+         this.recentSectionBox.add_actor(this.recentHeaderBox);
+         this.recentSectionBox.add_actor(this.recentGridBox);
+-        this.startScrollContent.add_actor(this.recentSectionBox);
++        this.rightPaneContent.add_actor(this.recentSectionBox);
+ 
+         // --- Section 3: All (Todos) ---
+         this.allAppsSectionBox = new St.BoxLayout({
+@@ -3045,12 +3218,25 @@
+             visible: false
+         });
+ 
+-        this.allAppsSectionBox.add_actor(this.allAppsHeaderBox);
++        this.leftPaneHeaderBox.add_actor(this.allAppsHeaderBox);
+         this.allAppsSectionBox.add_actor(this.alphabetJumperBox);
+         this.allAppsSectionBox.add_actor(this.allAppsListBox);
+         this.startScrollContent.add_actor(this.allAppsSectionBox);
+ 
+-        this.startModeBox.add(this.startScrollView, { expand: true, x_fill: true, y_fill: true });
++        // --- Two-pane row: All apps on the left, Pinned + Recent on the right ---
++        this.startPaneRow = new St.BoxLayout({
++            vertical: false,
++            style_class: 'win11-pane-row',
++            x_expand: true,
++            y_expand: true
++        });
++        // Both panes keep a fixed width: otherwise the left pane would shrink to the
++        // natural width of whatever it shows (list vs. alphabet index) and the right
++        // pane would shift sideways.
++        this.startPaneRow.add(this.leftPaneBox, { expand: false, x_fill: true, y_fill: true });
++        this.startPaneRow.add(this.rightPaneScrollView, { expand: false, x_fill: true, y_fill: true });
++
++        this.startModeBox.add(this.startPaneRow, { expand: true, x_fill: true, y_fill: true });
+ 
+         // --- Sub-view: All Recent Items ("Mostrar tudo >" -> "<- Voltar") ---
+         this.allRecentSubView = new St.BoxLayout({
+@@ -3128,14 +3314,15 @@
+     }
+ 
+     _showStartSubView(subView) {
++        const previous = this._startSubView;
+         this._startSubView = subView;
+         if (subView === "all-recent") {
+-            this.startScrollView.hide();
++            this.startPaneRow.hide();
+             this.allRecentSubView.show();
+             this._populateAllRecentSubView();
+         } else {
+             this.allRecentSubView.hide();
+-            this.startScrollView.show();
++            this.startPaneRow.show();
+             if (subView === "alphabet-jumper") {
+                 this.allAppsListBox.hide();
+                 this.alphabetJumperBox.show();
+@@ -3143,6 +3330,15 @@
+                 this.alphabetJumperBox.hide();
+                 this.allAppsListBox.show();
+                 this._queueAllAppsMaterialize();
++                if (previous === "alphabet-jumper" && this.enableAnimation && this.allAppsListBox) {
++                    // Coming back from the index: let the list settle in instead of popping.
++                    this.allAppsListBox.opacity = 0;
++                    this.allAppsListBox.ease({
++                        opacity: 255,
++                        duration: 170,
++                        mode: Clutter.AnimationMode.EASE_OUT_CUBIC
++                    });
++                }
+             }
+         }
+     }
+@@ -4449,12 +4645,58 @@
+         return changed;
+     }
+ 
++    _appSystemReady() {
++        try {
++            const [apps] = AppUtils.getApps();
++            return (apps || []).length >= 8;
++        } catch (e) {
++            return false;
++        }
++    }
++
+     _ensureInitialPinnedItems() {
++        // Cinnamon may still be loading the application tree when the applet starts.
++        // Pruning (or seeding) at that moment would silently drop every pinned app,
++        // because every lookup_app() would fail. Wait until the tree is populated.
++        if (!this._appSystemReady()) {
++            if (!this._pinnedReadyRetry) {
++                this._pinnedReadyRetry = Mainloop.timeout_add_seconds(2, () => {
++                    this._pinnedReadyRetry = 0;
++                    if (this._destroying)
++                        return GLib.SOURCE_REMOVE;
++                    if (!this._appSystemReady())
++                        return GLib.SOURCE_CONTINUE;
++                    this._ensureInitialPinnedItems();
++                    this._refreshPinnedSection();
++                    return GLib.SOURCE_REMOVE;
++                });
++            }
++            return;
++        }
+         if (Array.isArray(this.pinnedItems) && this.pinnedItems.length > 0) {
+             this._pruneUnavailablePinnedItems();
+             return;
+         }
++        // An empty list is a legitimate user choice (the user unpinned everything), so the
++        // factory set is only seeded once. The marker records that it already happened.
++        if (GLib.file_test(this._pinnedSeedMarkerPath(), GLib.FileTest.EXISTS))
++            return;
+         this.pinnedItems = this._buildDefaultPinnedItems();
++        if (this.pinnedItems.length > 0)
++            this.settings.setValue('pinned-items', this.pinnedItems);
++        this._markPinnedSeeded();
++    }
++
++    _pinnedSeedMarkerPath() {
++        return GLib.build_filenamev([GLib.get_user_cache_dir(), 'win11-menu', 'pinned-seeded']);
++    }
++
++    _markPinnedSeeded() {
++        try {
++            let path = this._pinnedSeedMarkerPath();
++            GLib.mkdir_with_parents(GLib.path_get_dirname(path), 448);
++            GLib.file_set_contents(path, '1');
++        } catch (e) {}
+     }
+ 
+     _buildDefaultPinnedItems() {
+@@ -4496,6 +4738,7 @@
+ 
+     _savePinnedItems() {
+         this.pinnedItems = JSON.parse(JSON.stringify(this.pinnedItems || []));
++        this._markPinnedSeeded();
+         this._broadcastInstanceSync('pinnedItems', this.pinnedItems);
+     }
+ 
+@@ -4582,6 +4825,14 @@
+                 tile.playDropSettle(this._dropSettle.kind);
+         }
+         this._dropSettle = null;
++
++        // Nothing pinned: hide the section instead of leaving an empty grid behind.
++        if (this.pinnedSectionBox) {
++            if (items.length > 0)
++                this.pinnedSectionBox.show();
++            else
++                this.pinnedSectionBox.hide();
++        }
+     }
+ 
+     _startDndTracking(source) {
+@@ -5334,8 +5585,7 @@
+             let groups = new Map();
+             for (let [app] of this._allAppsData) {
+                 let name = (app.get_name() || "").trim();
+-                let firstChar = name.length > 0 ? name[0].normalize('NFKD').replace(/\p{Grapheme_Extend}/gu, "").toUpperCase() : "#";
+-                let letter = /^[A-Z]$/.test(firstChar) ? firstChar : "#";
++                let letter = groupLetterForName(name);
+                 if (!groups.has(letter))
+                     groups.set(letter, []);
+                 groups.get(letter).push(app);
+@@ -5383,7 +5633,7 @@
+     }
+ 
+     _getCategoryMetrics() {
+-        const metrics = this._getPinnedMetrics();
++        const metrics = this._getAllAppsPaneMetrics();
+         const scale = metrics.scale || 1;
+         // Actor sizes (set_size) are stage pixels; icon textures and CSS lengths are logical
+         // pixels that St multiplies by ui_scale, so they use scale / ui_scale.
+@@ -5653,7 +5903,7 @@
+     }
+ 
+     _addAppsGridRows(container, appsList) {
+-        const metrics = this._getPinnedMetrics();
++        const metrics = this._getAllAppsPaneMetrics();
+         for (let i = 0; i < appsList.length; i += metrics.cols) {
+             let row = new St.BoxLayout({ vertical: false, x_expand: true });
+             for (let c = 0; c < metrics.cols; c++) {
+@@ -5780,7 +6030,10 @@
+     _openAlphabetJumper(groups) {
+         this.alphabetJumperBox.destroy_all_children();
+         const chars = ["#", ..."ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("")];
+-        const perRow = 7;
++        const uiScale = global.ui_scale || 1;
++        const avail = Math.max(120, (this._leftPaneWidth || 300) - (this._panePadStage || Math.round(70 * uiScale)));
++        const cellLogical = 40 + 8; // .win11-alphabet-cell width + row spacing
++        const perRow = Math.max(4, Math.min(7, Math.floor((avail / uiScale + 8) / cellLogical)));
+ 
+         for (let i = 0; i < chars.length; i += perRow) {
+             let row = new St.BoxLayout({
+@@ -5801,17 +6054,7 @@
+                     track_hover: hasApps
+                 });
+                 if (hasApps) {
+-                    cell.connect('clicked', () => {
+-                        this._showStartSubView("main");
+-                        Mainloop.idle_add(() => {
+-                            this._ensureAllAppsGroup(ch);
+-                            let targetActor = this._letterHeaderActors.get(ch);
+-                            if (targetActor) {
+-                                this._scrollActorIntoView(targetActor, this.startScrollView);
+-                            }
+-                            return GLib.SOURCE_REMOVE;
+-                        });
+-                    });
++                    cell.connect('clicked', () => this._jumpToLetter(ch));
+                 }
+                 row.add_actor(cell);
+             }
+@@ -5819,6 +6062,81 @@
+         }
+ 
+         this._showStartSubView("alphabet-jumper");
++        this._animateAlphabetIndexIn();
++    }
++
++    /* Rows of the alphabet index fade and slide in one after another. */
++    _animateAlphabetIndexIn() {
++        if (!this.enableAnimation || !this.alphabetJumperBox)
++            return;
++        const rows = this.alphabetJumperBox.get_children().slice();
++        rows.forEach((row, i) => {
++            row.opacity = 0;
++            row.translation_y = Math.round(10 * (global.ui_scale || 1));
++            Mainloop.timeout_add(18 * i, () => {
++                if (this._destroying || !row.get_parent())
++                    return GLib.SOURCE_REMOVE;
++                row.ease({
++                    opacity: 255,
++                    translation_y: 0,
++                    duration: 190,
++                    mode: Clutter.AnimationMode.EASE_OUT_CUBIC
++                });
++                return GLib.SOURCE_REMOVE;
++            });
++        });
++    }
++
++    /* A letter from the index: real heights must be known up to the target,
++     * otherwise the sections above it still use their estimates and the list
++     * lands somewhere else. So build every group up to the target first, scroll,
++     * then verify on the next frames once the new layout is allocated. */
++    _jumpToLetter(ch) {
++        this._showStartSubView("main");
++        this._buildAllAppsGroupsUpTo(ch);
++        Mainloop.idle_add(() => {
++            this._scrollToLetterHeader(ch);
++            // The rows just built are only allocated on the next frame; correct
++            // the position once more if the fresh layout moved the header.
++            Mainloop.timeout_add(48, () => {
++                this._scrollToLetterHeader(ch, true);
++                return GLib.SOURCE_REMOVE;
++            });
++            return GLib.SOURCE_REMOVE;
++        });
++    }
++
++    _buildAllAppsGroupsUpTo(key) {
++        for (let group of (this._allAppsGroups || [])) {
++            if (group.built) {
++                if (group.key === key)
++                    return;
++                continue;
++            }
++            this._buildAllAppsGroup(group);
++            if (group.key === key)
++                return;
++        }
++    }
++
++    _scrollToLetterHeader(ch, verifyOnly) {
++        let target = this._letterHeaderActors.get(ch);
++        let scrollView = this.startScrollView;
++        if (!target || !scrollView || !scrollView.get_vscroll_bar())
++            return;
++        try {
++            // St.Adjustment exposes value/lower/upper/page_size as properties.
++            let adj = scrollView.get_vscroll_bar().get_adjustment();
++            let viewTop = scrollView.get_transformed_position()[1];
++            let targetTop = target.get_transformed_position()[1];
++            let max = Math.max(0, adj.upper - adj.page_size);
++            let desired = Math.max(0, Math.min(adj.value + (targetTop - viewTop) - 12, max));
++            if (verifyOnly && Math.abs(adj.value - desired) < 3)
++                return;
++            adj.value = desired;
++        } catch (e) {
++            // Unmapped actors have no position yet; nothing to scroll.
++        }
+     }
+ 
+     _scrollActorIntoView(actor, scrollView) {
+@@ -5826,9 +6144,9 @@
+             let adj = scrollView.get_vscroll_bar().get_adjustment();
+             let [scrollX, scrollY] = scrollView.get_transformed_position();
+             let [actX, actY] = actor.get_transformed_position();
+-            let currentVal = adj.get_value();
+-            let targetVal = Math.max(0, currentVal + (actY - scrollY) - 12);
+-            adj.set_value(targetVal);
++            let max = Math.max(0, adj.upper - adj.page_size);
++            let targetVal = Math.max(0, adj.value + (actY - scrollY) - 12);
++            adj.value = Math.min(targetVal, max);
+         } catch (e) {
+             // Ignore scroll errors if actor is unmapped
+         }
+@@ -6784,7 +7102,12 @@
+             this._syncMenuGeometry();
+             this._updateThemeColors();
+             this._switchToPopupMode(this._currentPopupMode || "start", this._currentPopupMode === "search");
+-            this._queueAllAppsMaterialize();
++            // Building the list rows competes with the open transition; start after it.
++            Mainloop.timeout_add(220, () => {
++                if (!this._destroying)
++                    this._queueAllAppsMaterialize();
++                return GLib.SOURCE_REMOVE;
++            });
+         } else {
+             if (this._isResizingMenu)
+                 this._endMenuResize(true);
+@@ -6798,7 +7121,7 @@
+             this._showStartSubView("main");
+             this._resetAllAppsNavigation();
+             try {
+-                this.startScrollView.get_vscroll_bar().get_adjustment().set_value(0);
++                this.startScrollView.get_vscroll_bar().get_adjustment().value = 0;
+             } catch (e) {}
+             this._updatePanelButtonsActiveState();
+         }
